@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="lt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BCK klubas</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="BCK navigacija">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">BCK</div>
+          <div>
+            <p class="eyebrow">Klubo sistema</p>
+            <h1>BCK</h1>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="Pagrindiniai skyriai">
+          <button class="nav-tab active" type="button" data-view="dashboard">
+            <span aria-hidden="true">⌂</span>
+            Apžvalga
+          </button>
+          <button class="nav-tab" type="button" data-view="members">
+            <span aria-hidden="true">◎</span>
+            Nariai
+          </button>
+          <button class="nav-tab" type="button" data-view="tournaments">
+            <span aria-hidden="true">▦</span>
+            Turnyrai
+          </button>
+          <button class="nav-tab" type="button" data-view="training">
+            <span aria-hidden="true">✓</span>
+            Treniruotės
+          </button>
+          <button class="nav-tab" type="button" data-view="live">
+            <span aria-hidden="true">●</span>
+            Gyvai
+          </button>
+          <button class="nav-tab" type="button" data-view="points">
+            <span aria-hidden="true">#</span>
+            Reitingas
+          </button>
+          <button class="nav-tab" type="button" data-view="news">
+            <span aria-hidden="true">i</span>
+            Naujienos
+          </button>
+        </nav>
+
+        <div class="club-note">
+          <p>Prisijungęs narys</p>
+          <strong id="currentMemberName">Svečias</strong>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">BCK klubo valdymas</p>
+            <h2 id="viewTitle">Apžvalga</h2>
+            <p class="sync-status" id="syncStatus">Tikrinama duomenų bazė...</p>
+          </div>
+          <div class="topbar-actions">
+            <button class="ghost-button" type="button" id="exportButton" title="Eksportuoti duomenis">
+              ⤓
+              <span>Eksportas</span>
+            </button>
+            <button class="ghost-button" type="button" id="logoutButton" title="Atsijungti">
+              ↪
+              <span>Atsijungti</span>
+            </button>
+            <button class="primary-button" type="button" id="resetButton" title="Atkurti pavyzdinius duomenis">
+              ↻
+              <span>Atkurti</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboard" aria-labelledby="dashboardTitle">
+          <div class="metrics-grid">
+            <article class="metric">
+              <span class="metric-label">Klubo nariai</span>
+              <strong id="membersMetric">-</strong>
+              <small id="membersMetricDetail">-</small>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Artimiausia treniruotė</span>
+              <strong id="nextTraining">-</strong>
+              <small id="nextTrainingSeats">-</small>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Treniruočių lyderis</span>
+              <strong id="pointsLeader">-</strong>
+              <small id="pointsLeaderScore">-</small>
+            </article>
+          </div>
+
+          <div class="split-layout">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Treniruočių istorija</p>
+                  <h3 id="dashboardTitle">Paskutinės rungtynės</h3>
+                </div>
+              </div>
+              <div class="timeline" id="dashboardTimeline"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Forma</p>
+                  <h3>Top 5</h3>
+                </div>
+              </div>
+              <div class="leader-list" id="dashboardLeaders"></div>
+            </section>
+          </div>
+
+          <section class="panel dashboard-news-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Naujienos</p>
+                <h3>Naujausios naujienos</h3>
+              </div>
+              <button class="ghost-button" type="button" data-open-view="news">Visos naujienos</button>
+            </div>
+            <div class="compact-news-grid" id="dashboardNews"></div>
+          </section>
+        </section>
+
+        <section class="view" id="members" aria-labelledby="membersTitle">
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Paskyra</p>
+                  <h3 id="membersTitle">Registracija ir prisijungimas</h3>
+                </div>
+              </div>
+
+              <div class="auth-grid">
+                <form class="form-grid" id="memberForm">
+                  <label>
+                    Vardas ir pavardė
+                    <input required name="name" placeholder="Vardas Pavardė" />
+                  </label>
+                  <label>
+                    El. paštas
+                    <input required name="email" type="email" placeholder="vardas@email.lt" />
+                  </label>
+                  <label>
+                    Slaptažodis
+                    <input required minlength="4" name="password" type="password" placeholder="Bent 4 simboliai" />
+                  </label>
+                  <label>
+                    Telefonas
+                    <input name="phone" placeholder="+370..." />
+                  </label>
+                  <label>
+                    Lygis
+                    <select name="level">
+                      <option>Pradedantysis</option>
+                      <option>Mėgėjas</option>
+                      <option>Pažengęs</option>
+                      <option>Varžybinis</option>
+                      <option>Bendrasteigėjas</option>
+                    </select>
+                  </label>
+                  <label>
+                    Narystė
+                    <select name="status">
+                      <option>Aktyvi</option>
+                      <option>Sustabdyta</option>
+                      <option>Svečias</option>
+                    </select>
+                  </label>
+                  <button class="primary-button wide" type="submit">Sukurti paskyrą</button>
+                </form>
+
+                <form class="form-grid login-form" id="loginForm">
+                  <label class="wide">
+                    El. paštas
+                    <input required name="email" type="email" placeholder="vardas@email.lt" />
+                  </label>
+                  <label class="wide">
+                    Slaptažodis
+                    <input required name="password" type="password" placeholder="Slaptažodis" />
+                  </label>
+                  <button class="ghost-button wide" type="submit">Prisijungti</button>
+                </form>
+
+                <div class="test-access">
+                  <div>
+                    <strong>Bendrasteigėjų testavimas</strong>
+                    <p>Greitas prisijungimas peržiūrai ir bandymams.</p>
+                  </div>
+                  <div class="test-account-grid">
+                    <button class="ghost-button" type="button" data-test-login="bendrasteigejas1@bck.lt">Bendrasteigėjas 1</button>
+                    <button class="ghost-button" type="button" data-test-login="bendrasteigejas2@bck.lt">Bendrasteigėjas 2</button>
+                  </div>
+                  <small>Slaptažodis abiem: bcktest2026</small>
+                </div>
+              </div>
+              <p class="form-message" id="authMessage"></p>
+            </section>
+
+            <section class="item-stack" id="memberList"></section>
+          </div>
+        </section>
+
+        <section class="view" id="tournaments" aria-labelledby="tournamentsTitle">
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Aktuali informacija</p>
+                  <h3 id="tournamentsTitle">Turnyrai</h3>
+                </div>
+              </div>
+              <form class="form-grid" id="tournamentForm">
+                <label>
+                  Pavadinimas
+                  <input required name="name" placeholder="BCK vasaros taurė" />
+                </label>
+                <label>
+                  Data
+                  <input required name="date" type="date" />
+                </label>
+                <label>
+                  Vieta
+                  <input required name="location" placeholder="Kauno sporto arena" />
+                </label>
+                <label>
+                  Formatas
+                  <select name="format">
+                    <option>Vienetai</option>
+                    <option>Dvejetai</option>
+                    <option>Komandinis</option>
+                    <option>Round robin</option>
+                  </select>
+                </label>
+                <label class="wide">
+                  Aprašymas
+                  <textarea name="description" rows="4" placeholder="Grupės, registracijos terminas, starto mokestis"></textarea>
+                </label>
+                <button class="primary-button wide" type="submit">Pridėti turnyrą</button>
+              </form>
+            </section>
+
+            <section class="item-stack" id="tournamentList"></section>
+          </div>
+        </section>
+
+        <section class="view" id="training" aria-labelledby="trainingTitle">
+          <section class="panel training-active-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Aktyvi treniruotė</p>
+                <h3 id="trainingTitle">Kas vyksta dabar</h3>
+              </div>
+            </div>
+            <div class="training-active-summary" id="trainingActiveSummary"></div>
+          </section>
+
+          <div class="training-control-bar" role="tablist" aria-label="Treniruočių valdymas">
+            <button class="training-panel-button active" type="button" data-training-panel="create" aria-selected="true">
+              Sukurti treniruotę
+            </button>
+            <button class="training-panel-button" type="button" data-training-panel="archive" aria-selected="false">
+              Archyvas
+            </button>
+          </div>
+
+          <section class="training-panel-view active" data-training-panel-view="create">
+            <div class="two-column">
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <p class="eyebrow">Treniruotės</p>
+                    <h3>Kūrimas ir registracija</h3>
+                  </div>
+                </div>
+                <form class="form-grid" id="trainingForm">
+                  <label>
+                    Treniruotė
+                    <input required name="title" placeholder="Antradienio žaidimai" />
+                  </label>
+                  <label>
+                    Data
+                    <input required name="date" type="date" />
+                  </label>
+                  <label>
+                    Laikas
+                    <input required name="time" type="time" />
+                  </label>
+                  <button class="primary-button wide" type="submit">Pridėti treniruotę</button>
+                </form>
+
+                <div class="scoreholio-note">
+                  <strong>Registracija</strong>
+                  <span>Šioje skiltyje kuriamos treniruotės ir registruojami nariai. Gyvi rezultatai vedami atskiroje skiltyje.</span>
+                </div>
+              </section>
+
+              <section class="item-stack" id="trainingList"></section>
+            </div>
+          </section>
+
+          <section class="training-panel-view" data-training-panel-view="archive">
+            <section class="panel training-archive-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Istorija</p>
+                  <h3>Treniruočių archyvas</h3>
+                </div>
+              </div>
+              <div class="item-stack" id="trainingArchiveList"></div>
+            </section>
+          </section>
+        </section>
+
+        <section class="view" id="live" aria-labelledby="liveTitle">
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Vykstanti treniruotė</p>
+                  <h3 id="liveTitle">Gyvi rezultatai</h3>
+                </div>
+              </div>
+              <div class="scoreholio-note">
+                <strong>Rezultato vedimas</strong>
+                <span>Čia rodoma tik šiuo metu vykstanti treniruotė. Pasirinkite savo porą, veskite raundus didesniame ekrane ir pabaigoje įrašykite partiją į sistemą.</span>
+              </div>
+            </section>
+
+            <section class="item-stack" id="liveTrainingList"></section>
+          </div>
+        </section>
+
+        <section class="view" id="points" aria-labelledby="pointsTitle">
+          <section class="panel ranking-panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Tik treniruotės</p>
+                <h3 id="pointsTitle">Treniruočių reitingas</h3>
+              </div>
+            </div>
+            <div class="rules compact-rules">
+              <div><strong>Registracija į treniruotę</strong><span>2 tšk.</span></div>
+              <div><strong>Sužaistos rungtynės</strong><span>1 tšk.</span></div>
+              <div><strong>Pergalė</strong><span>+3 tšk.</span></div>
+              <div><strong>PPR</strong><span>raw taškai / raundai</span></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Narys</th>
+                    <th>W-L</th>
+                    <th>+/-</th>
+                    <th>PPR</th>
+                    <th>Treniruotės</th>
+                    <th>Rungtynės</th>
+                    <th>Taškai</th>
+                  </tr>
+                </thead>
+                <tbody id="pointsTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="news" aria-labelledby="newsTitle">
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Automatinis importas</p>
+                  <h3 id="newsTitle">Biržų ir cornhole naujienos</h3>
+                </div>
+                <button class="primary-button" type="button" id="newsRefreshButton">Atnaujinti</button>
+              </div>
+              <div class="news-source">
+                <strong>RSS / Atom šaltiniai</strong>
+                <p>Naujienos kaupiamos vietinėje naršyklės atmintyje, dubliuoti įrašai sujungiami, o išoriniai straipsniai visada atidaromi originaliame šaltinyje.</p>
+                <p class="form-message" id="newsStatus"></p>
+              </div>
+              <div class="news-filters" aria-label="Naujienų filtrai">
+                <button class="filter-chip active" type="button" data-news-filter="all">Visos</button>
+                <button class="filter-chip" type="button" data-news-filter="birzai">Biržai</button>
+                <button class="filter-chip" type="button" data-news-filter="cornhole">Cornhole</button>
+                <button class="filter-chip" type="button" data-news-filter="acl">ACL</button>
+                <button class="filter-chip" type="button" data-news-filter="acl-europe">ACL Europe</button>
+                <button class="filter-chip" type="button" data-news-filter="tournaments">Turnyrai</button>
+                <button class="filter-chip" type="button" data-news-filter="facebook">Facebook</button>
+              </div>
+            </section>
+
+            <section class="item-stack" id="newsList"></section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <template id="memberTemplate">
+      <article class="item-card member-card">
+        <div class="card-row">
+          <div>
+            <p class="eyebrow member-status"></p>
+            <h3 class="member-name"></h3>
+            <p class="item-description member-contact"></p>
+          </div>
+          <strong class="member-total"></strong>
+        </div>
+        <div class="item-meta">
+          <span class="member-level"></span>
+          <span class="member-record"></span>
+          <span class="member-account"></span>
+        </div>
+        <button class="danger-button" type="button">Pašalinti</button>
+      </article>
+    </template>
+
+    <template id="tournamentTemplate">
+      <article class="item-card">
+        <div>
+          <p class="eyebrow item-date"></p>
+          <h3 class="item-title"></h3>
+          <p class="item-description"></p>
+        </div>
+        <div class="item-meta">
+          <span class="item-location"></span>
+          <span class="item-format"></span>
+        </div>
+        <button class="danger-button" type="button">Pašalinti</button>
+      </article>
+    </template>
+
+    <template id="trainingTemplate">
+      <article class="item-card training-card">
+        <div class="card-row">
+          <div>
+            <p class="eyebrow training-date"></p>
+            <h3 class="training-title"></h3>
+            <p class="training-seats"></p>
+          </div>
+          <div class="training-card-side">
+            <span class="training-status"></span>
+            <strong class="match-count"></strong>
+          </div>
+        </div>
+
+        <form class="inline-form checkin-form">
+          <select required name="memberId"></select>
+          <button class="ghost-button" type="submit">Registruoti</button>
+        </form>
+
+        <div class="participant-list"></div>
+        <div class="training-actions"></div>
+        <button class="danger-button delete-training-button" type="button">Pašalinti treniruotę</button>
+      </article>
+    </template>
+
+    <template id="liveTrainingTemplate">
+      <article class="item-card training-card live-card">
+        <div class="card-row">
+          <div>
+            <p class="eyebrow training-date"></p>
+            <h3 class="training-title"></h3>
+            <p class="training-seats"></p>
+          </div>
+          <div class="training-card-side">
+            <span class="training-status"></span>
+            <strong class="match-count"></strong>
+          </div>
+        </div>
+
+        <div class="participant-list"></div>
+
+        <form class="match-form focused-score-form">
+          <div class="pair-picker wide">
+            <label>
+              Žaidėjas A
+              <select required name="playerAId"></select>
+            </label>
+            <label>
+              Žaidėjas B
+              <select required name="playerBId"></select>
+            </label>
+          </div>
+          <div class="pair-focus-banner wide">Pasirinkite savo porą rezultatui vesti.</div>
+          <div class="round-editor wide">
+            <div class="round-editor-header">
+              <span class="round-editor-title">Aktyvus raundas</span>
+              <div class="score-summary">
+                <strong class="score-player player-a-name">A</strong>
+                <strong class="live-score">0:0</strong>
+                <strong class="score-player player-b-name">B</strong>
+              </div>
+            </div>
+            <p class="item-description">Kiekvienam žaidėjui įveskite maišiukus ant lentos ir skylėje. Taškai skaičiuojami: lenta × 1, skylė × 3.</p>
+            <div class="current-round"></div>
+            <button class="ghost-button add-round-button" type="button">Pridėti raundą</button>
+            <div class="round-history"></div>
+          </div>
+          <button class="primary-button wide" type="submit">Įrašyti rungtynes</button>
+        </form>
+
+        <div class="live-training-actions"></div>
+        <div class="match-list"></div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
